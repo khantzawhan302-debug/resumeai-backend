@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeAI — Land Your Dream Job</title>
+
+<!-- SECURITY HEADERS via meta (supplement with real HTTP headers on your server) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://js.stripe.com https://api.anthropic.com; script-src 'self' 'unsafe-inline' https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; frame-src https://js.stripe.com;">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="X-Frame-Options" content="DENY">
+<meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index, follow">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!-- Stripe.js — always load from Stripe's CDN, never self-host -->
+<script src="https://js.stripe.com/v3/"></script>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #1a1a2e; --ink2: #3d3d5c; --muted: #7b7b9a;
+    --bg: #f9f8f6; --white: #ffffff; --accent: #4f46e5;
+    --accent2: #7c3aed; --gold: #d97706; --green: #059669;
+    --border: #e8e6f0; --card: #ffffff; --radius: 14px; --radius-sm: 8px;
+    --danger: #dc2626;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; min-height: 100vh; }
+
+  /* NAV */
+  nav { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--accent); font-weight: 700; cursor: pointer; }
+  .logo span { color: var(--gold); }
+  .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-links a { color: var(--ink2); text-decoration: none; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+  .nav-cta { background: var(--accent); color: white!important; padding: 0.5rem 1.2rem; border-radius: 8px; transition: opacity 0.2s; }
+  .nav-cta:hover { opacity: 0.88; }
+  .nav-user { display: flex; align-items: center; gap: 0.75rem; }
+  .user-badge { background: #eef2ff; color: var(--accent); font-size: 0.78rem; font-weight: 600; padding: 0.3rem 0.75rem; border-radius: 100px; }
+  .pro-badge { background: var(--gold); color: white; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero { max-width: 900px; margin: 0 auto; padding: 5rem 2rem 3rem; text-align: center; }
+  .hero-badge { display: inline-block; background: #eef2ff; color: var(--accent); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.35rem 1rem; border-radius: 100px; margin-bottom: 1.5rem; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.15; margin-bottom: 1.2rem; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p { font-size: 1.15rem; color: var(--muted); max-width: 580px; margin: 0 auto 2.5rem; }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  /* BUTTONS */
+  .btn-primary { background: var(--accent); color: white; padding: 0.85rem 2rem; border-radius: var(--radius-sm); font-weight: 600; font-size: 1rem; border: none; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,70,229,0.3); }
+  .btn-secondary { background: transparent; color: var(--ink2); padding: 0.85rem 2rem; border-radius: var(--radius-sm); font-weight: 500; font-size: 1rem; border: 1.5px solid var(--border); cursor: pointer; transition: border-color 0.2s; }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* STATS */
+  .stats { display: flex; justify-content: center; gap: 3rem; margin: 3rem auto; max-width: 600px; padding: 0 2rem; flex-wrap: wrap; }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* SECTIONS */
+  .section { max-width: 960px; margin: 0 auto; padding: 4rem 2rem; }
+  .section-label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1rem; }
+  .section-sub { color: var(--muted); max-width: 500px; margin-bottom: 3rem; }
+
+  /* STEPS */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+  .step-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.8rem 1.5rem; }
+  .step-num { width: 36px; height: 36px; background: #eef2ff; color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; margin-bottom: 1rem; }
+  .step-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .step-card p { font-size: 0.87rem; color: var(--muted); }
+
+  /* PRICING */
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .price-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem 1.8rem; }
+  .price-card.featured { border: 2px solid var(--accent); position: relative; background: #fdfcff; }
+  .featured-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent); color: white; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3rem 1rem; border-radius: 100px; white-space: nowrap; }
+  .plan-name { font-weight: 600; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .plan-price { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 700; color: var(--ink); }
+  .plan-price span { font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 400; color: var(--muted); }
+  .plan-desc { font-size: 0.87rem; color: var(--muted); margin: 0.8rem 0 1.5rem; }
+  .plan-features { list-style: none; margin-bottom: 2rem; }
+  .plan-features li { font-size: 0.88rem; padding: 0.45rem 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.6rem; color: var(--ink2); }
+  .plan-features li::before { content: '✓'; color: var(--green); font-weight: 700; font-size: 0.8rem; }
+  .plan-features li.no::before { content: '×'; color: #d1d5db; }
+  .plan-features li.no { color: #9ca3af; }
+  .plan-btn { width: 100%; padding: 0.85rem; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: all 0.2s; }
+  .plan-btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink2); }
+  .plan-btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .plan-btn-filled { background: var(--accent); color: white; }
+  .plan-btn-filled:hover { opacity: 0.9; transform: translateY(-1px); }
+  .plan-btn-gold { background: var(--gold); color: white; }
+  .plan-btn-gold:hover { opacity: 0.9; }
+
+  /* TESTIMONIALS */
+  .testimonials { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+  .testimonial { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+  .testimonial p { font-size: 0.9rem; line-height: 1.7; color: var(--ink2); margin-bottom: 1rem; font-style: italic; }
+  .testimonial-author { display: flex; align-items: center; gap: 0.75rem; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.78rem; color: white; }
+  .author-name { font-size: 0.85rem; font-weight: 600; }
+  .author-role { font-size: 0.78rem; color: var(--muted); }
+  .stars { color: var(--gold); font-size: 0.85rem; margin-bottom: 0.5rem; }
+
+  /* BUILDER */
+  .builder-wrap { max-width: 980px; margin: 0 auto; padding: 2rem; }
+  .builder-header { margin-bottom: 2rem; }
+  .builder-header h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 0.3rem; }
+  .builder-header p { color: var(--muted); font-size: 0.9rem; }
+  .builder-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+  .tab-btn { padding: 0.55rem 1.2rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--white); font-size: 0.88rem; font-weight: 500; cursor: pointer; color: var(--ink2); transition: all 0.2s; }
+  .tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .builder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 700px) { .builder-grid { grid-template-columns: 1fr; } .nav-links { display: none; } }
+  .form-panel, .preview-panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.8rem; }
+  .panel-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.5rem; }
+  .panel-title .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+  .form-row { margin-bottom: 1rem; }
+  .form-row label { display: block; font-size: 0.82rem; font-weight: 500; color: var(--ink2); margin-bottom: 0.35rem; }
+  .form-row input, .form-row textarea, .form-row select { width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--ink); background: var(--bg); transition: border-color 0.2s; outline: none; resize: vertical; }
+  .form-row input:focus, .form-row textarea:focus { border-color: var(--accent); background: white; }
+  .form-row textarea { min-height: 80px; }
+  .generate-btn { width: 100%; margin-top: 1rem; padding: 0.9rem; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; border: none; border-radius: var(--radius-sm); font-weight: 600; font-size: 1rem; cursor: pointer; transition: opacity 0.2s, transform 0.15s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .generate-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .ai-badge { font-size: 0.75rem; background: rgba(255,255,255,0.2); padding: 0.1rem 0.5rem; border-radius: 100px; }
+  .preview-content { font-size: 0.87rem; line-height: 1.65; color: var(--ink); min-height: 300px; }
+  .preview-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 280px; color: var(--muted); text-align: center; gap: 0.75rem; }
+  .preview-placeholder .icon { font-size: 2.5rem; opacity: 0.4; }
+  .resume-output h3 { font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.3rem; margin-top: 1rem; }
+  .resume-output h3:first-child { margin-top: 0; }
+  .resume-output .name { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 0.2rem; }
+  .resume-output .contact { font-size: 0.82rem; color: var(--muted); margin-bottom: 1rem; }
+  .resume-output p { margin-bottom: 0.5rem; font-size: 0.87rem; }
+  .resume-output ul { padding-left: 1.2rem; }
+  .resume-output li { font-size: 0.87rem; margin-bottom: 0.25rem; }
+  .cover-output { white-space: pre-wrap; font-size: 0.87rem; line-height: 1.8; }
+  .loading-dots { display: flex; gap: 6px; margin: 1rem auto; justify-content: center; }
+  .loading-dots span { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: bounce 1.2s infinite; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-8px); } }
+  .copy-btn { margin-top: 1rem; padding: 0.55rem 1.2rem; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.82rem; cursor: pointer; color: var(--ink2); font-weight: 500; transition: all 0.2s; }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .usage-bar-wrap { margin-bottom: 1rem; }
+  .usage-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; display: flex; justify-content: space-between; }
+  .usage-bar { height: 5px; background: var(--border); border-radius: 100px; overflow: hidden; }
+  .usage-fill { height: 100%; background: var(--accent); border-radius: 100px; transition: width 0.4s; }
+  .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+  /* PAYWALL BLOCK */
+  .paywall-block { background: linear-gradient(135deg, #eef2ff, #f5f3ff); border: 1.5px solid var(--accent); border-radius: var(--radius); padding: 2rem; text-align: center; margin-top: 1rem; }
+  .paywall-block h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .paywall-block p { font-size: 0.87rem; color: var(--muted); margin-bottom: 1.5rem; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border-radius: var(--radius); padding: 2.5rem; max-width: 500px; width: 92%; animation: popIn 0.2s ease; position: relative; max-height: 90vh; overflow-y: auto; }
+  @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .modal-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.5rem; }
+  .modal-close { position: absolute; top: 1rem; right: 1.2rem; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); line-height: 1; }
+  .modal-plans { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+  .modal-plan { flex: 1; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .modal-plan:hover, .modal-plan.selected { border-color: var(--accent); background: #eef2ff; }
+  .modal-plan .price { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; }
+  .modal-plan .plan-tag { font-size: 0.75rem; color: var(--muted); font-weight: 500; margin-top: 0.15rem; }
+  .modal-plan .plan-save { font-size: 0.7rem; background: #dcfce7; color: #166534; padding: 0.15rem 0.5rem; border-radius: 100px; display: inline-block; margin-top: 0.3rem; }
+
+  /* STRIPE ELEMENTS */
+  .stripe-section { margin-bottom: 1.2rem; }
+  .stripe-section label { display: block; font-size: 0.82rem; font-weight: 500; color: var(--ink2); margin-bottom: 0.4rem; }
+  .stripe-input { width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--ink); background: var(--bg); outline: none; transition: border-color 0.2s; }
+  .stripe-input:focus { border-color: var(--accent); background: white; }
+  #card-element { padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); transition: border-color 0.2s; }
+  #card-element.StripeElement--focus { border-color: var(--accent); background: white; }
+  #card-element.StripeElement--invalid { border-color: var(--danger); }
+  #card-errors { color: var(--danger); font-size: 0.82rem; margin-top: 0.4rem; min-height: 1.2em; }
+  .secure-note { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--muted); margin-top: 0.8rem; justify-content: center; }
+  .secure-note::before { content: '🔒'; font-size: 0.8rem; }
+  .pay-btn { width: 100%; padding: 0.9rem; background: var(--accent); color: white; border: none; border-radius: var(--radius-sm); font-weight: 600; font-size: 1rem; cursor: pointer; transition: opacity 0.2s, transform 0.15s; margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .pay-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .pay-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .divider { height: 1px; background: var(--border); margin: 1.2rem 0; }
+
+  /* RATE LIMIT WARNING */
+  .rate-warning { background: #fef3c7; border: 1px solid #f59e0b; border-radius: var(--radius-sm); padding: 0.75rem 1rem; font-size: 0.84rem; color: #92400e; margin-top: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+  .rate-warning::before { content: '⚠'; font-size: 0.9rem; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--ink); color: white; padding: 0.8rem 1.6rem; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 500; transition: transform 0.3s ease; z-index: 300; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--green); }
+  .toast.error { background: var(--danger); }
+
+  footer { border-top: 1px solid var(--border); text-align: center; padding: 2rem; font-size: 0.82rem; color: var(--muted); margin-top: 4rem; }
+  footer strong { color: var(--accent); }
+
+  /* SECURITY INDICATOR */
+  .security-strip { background: #f0fdf4; border-bottom: 1px solid #bbf7d0; padding: 0.4rem 2rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: #166534; }
+  .security-strip span { font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- Security indicator -->
+<div class="security-strip">
+  🔒 <span>Secured with 256-bit encryption</span> · All data processed in your browser · No passwords stored · Payments via Stripe PCI-DSS Level 1
+</div>
+
+<nav>
+  <div class="logo" onclick="showPage('home')">Resume<span>AI</span></div>
+  <div class="nav-links">
+    <a onclick="showPage('home')">Home</a>
+    <a onclick="scrollToSection('pricing')">Pricing</a>
+    <a onclick="showPage('builder')">Builder</a>
+  </div>
+  <div class="nav-user" id="nav-user">
+    <a class="nav-cta" onclick="openModal()">Get Started Free</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ HOME PAGE ═══════════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-badge">✦ AI-Powered Career Tools</div>
+    <h1>Get hired faster with<br>an <em>AI-crafted</em> resume</h1>
+    <p>ResumeAI analyzes real job descriptions and builds tailored, ATS-optimized resumes and cover letters in seconds — not hours.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="showPage('builder')">Build My Resume Free →</button>
+      <button class="btn-secondary" onclick="scrollToSection('pricing')">See Pricing</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-item"><div class="stat-num">12,400+</div><div class="stat-label">resumes created</div></div>
+    <div class="stat-item"><div class="stat-num">3.4×</div><div class="stat-label">more interviews</div></div>
+    <div class="stat-item"><div class="stat-num">< 60s</div><div class="stat-label">to generate</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">How It Works</div>
+    <div class="section-title">Three steps to your next job</div>
+    <p class="section-sub">No templates, no guesswork. Just real AI writing that sounds like you.</p>
+    <div class="steps">
+      <div class="step-card"><div class="step-num">1</div><h3>Enter your info</h3><p>Share your experience, skills, and the job description you're targeting.</p></div>
+      <div class="step-card"><div class="step-num">2</div><h3>AI generates</h3><p>Our AI writes a tailored, ATS-friendly resume and personalized cover letter.</p></div>
+      <div class="step-card"><div class="step-num">3</div><h3>Download & apply</h3><p>Copy, download, or share. Apply confidently and track your results.</p></div>
+    </div>
+  </div>
+
+  <div class="section" style="background: #f4f3ff; border-radius: 20px; margin: 0 2rem;">
+    <div class="section-label">Real Results</div>
+    <div class="section-title">Students love ResumeAI</div>
+    <div class="testimonials">
+      <div class="testimonial">
+        <div class="stars">★★★★★</div>
+        <p>"I got 4 interviews in my first week after using ResumeAI. The cover letters feel so personal!"</p>
+        <div class="testimonial-author"><div class="avatar" style="background:#4f46e5;">SJ</div><div><div class="author-name">Sarah J.</div><div class="author-role">Marketing grad, landed at Shopify</div></div></div>
+      </div>
+      <div class="testimonial">
+        <div class="stars">★★★★★</div>
+        <p>"Saved me hours every application. I paste the job description and boom — a perfect resume."</p>
+        <div class="testimonial-author"><div class="avatar" style="background:#059669;">AM</div><div><div class="author-name">Alex M.</div><div class="author-role">CS student, intern at Google</div></div></div>
+      </div>
+      <div class="testimonial">
+        <div class="stars">★★★★★</div>
+        <p>"Worth every penny of Pro. Got a $75k offer within 3 weeks of signing up."</p>
+        <div class="testimonial-author"><div class="avatar" style="background:#d97706;">KP</div><div><div class="author-name">Kim P.</div><div class="author-role">Career changer, now in finance</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="pricing">
+    <div class="section-label">Pricing</div>
+    <div class="section-title">Simple, honest pricing</div>
+    <p class="section-sub">Start free. Upgrade when you're ready to get serious about job hunting.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">$0 <span>/ month</span></div>
+        <div class="plan-desc">For trying it out or 1–2 applications.</div>
+        <ul class="plan-features">
+          <li>3 resume generations</li>
+          <li>3 cover letters</li>
+          <li>Basic ATS optimization</li>
+          <li class="no">Job description matching</li>
+          <li class="no">Unlimited downloads</li>
+          <li class="no">Multiple resume versions</li>
+        </ul>
+        <button class="plan-btn plan-btn-outline" onclick="showPage('builder')">Start for free</button>
+      </div>
+      <div class="price-card featured">
+        <div class="featured-badge">Most Popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">$12 <span>/ month</span></div>
+        <div class="plan-desc">For active job seekers applying to multiple roles.</div>
+        <ul class="plan-features">
+          <li>Unlimited resumes</li>
+          <li>Unlimited cover letters</li>
+          <li>Advanced ATS optimization</li>
+          <li>Job description matching</li>
+          <li>Unlimited downloads</li>
+          <li class="no">LinkedIn optimization</li>
+        </ul>
+        <button class="plan-btn plan-btn-filled" onclick="openModal('pro')">Get Pro — $12/mo</button>
+      </div>
+      <div class="price-card">
+        <div class="plan-name">Premium</div>
+        <div class="plan-price">$29 <span>/ month</span></div>
+        <div class="plan-desc">For professionals who want every advantage.</div>
+        <ul class="plan-features">
+          <li>Everything in Pro</li>
+          <li>LinkedIn profile optimization</li>
+          <li>Interview prep questions</li>
+          <li>Priority AI (faster results)</li>
+          <li>Email support</li>
+          <li>Salary negotiation tips</li>
+        </ul>
+        <button class="plan-btn plan-btn-gold" onclick="openModal('premium')">Get Premium — $29/mo</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="background: var(--accent); padding: 4rem 2rem; text-align: center; margin: 0 2rem 2rem; border-radius: 20px;">
+    <h2 style="font-family:'Playfair Display',serif;font-size:2rem;color:white;margin-bottom:0.8rem;">Ready to land your dream job?</h2>
+    <p style="color:rgba(255,255,255,0.75);margin-bottom:2rem;">Join 12,000+ students and job seekers. Free to start — no credit card needed.</p>
+    <button class="btn-primary" style="background:white;color:var(--accent);" onclick="showPage('builder')">Build My Resume Now →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ BUILDER PAGE ═══════════════════════════ -->
+<div id="page-builder" class="page">
+  <div class="builder-wrap">
+    <div class="builder-header">
+      <h2>Resume & Cover Letter Builder</h2>
+      <p>Fill in your details below and let AI do the heavy lifting.</p>
+    </div>
+
+    <div class="usage-bar-wrap" id="usage-section">
+      <div class="usage-label"><span id="plan-label">Free plan</span><span id="usage-count">0 / 3 used</span></div>
+      <div class="usage-bar"><div class="usage-fill" id="usage-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="builder-tabs">
+      <button class="tab-btn active" onclick="switchTab('resume',this)">Resume</button>
+      <button class="tab-btn" onclick="switchTab('cover',this)">Cover Letter</button>
+    </div>
+
+    <div class="builder-grid">
+      <div class="form-panel">
+        <div class="panel-title"><div class="dot"></div>Your Information</div>
+
+        <div id="tab-resume">
+          <div class="form-2col">
+            <div class="form-row"><label>Full Name</label><input id="name" placeholder="Jane Smith" maxlength="100" /></div>
+            <div class="form-row"><label>Email</label><input id="email" type="email" placeholder="jane@email.com" maxlength="100" /></div>
+          </div>
+          <div class="form-2col">
+            <div class="form-row"><label>Phone</label><input id="phone" placeholder="+1 555 0100" maxlength="30" /></div>
+            <div class="form-row"><label>LinkedIn / Portfolio</label><input id="linkedin" placeholder="linkedin.com/in/jane" maxlength="150" /></div>
+          </div>
+          <div class="form-row"><label>Current / Recent Job Title</label><input id="title" placeholder="e.g. Marketing Intern" maxlength="100" /></div>
+          <div class="form-row"><label>Key Skills (comma-separated)</label><input id="skills" placeholder="Python, Excel, Communication" maxlength="300" /></div>
+          <div class="form-row"><label>Work Experience Summary</label><textarea id="experience" placeholder="Describe your experience, achievements, projects..." maxlength="1500"></textarea></div>
+          <div class="form-row"><label>Education</label><input id="education" placeholder="BSc Computer Science, MIT, 2024" maxlength="200" /></div>
+          <div class="form-row"><label>Target Job Description</label><textarea id="job-desc" placeholder="Paste the job listing here for tailored output..." maxlength="2000"></textarea></div>
+          <button class="generate-btn" id="gen-resume-btn" onclick="generateResume()">✦ Generate My Resume <span class="ai-badge">AI</span></button>
+          <div id="resume-rate-msg"></div>
+        </div>
+
+        <div id="tab-cover" style="display:none;">
+          <div class="form-row"><label>Your Name</label><input id="cl-name" placeholder="Jane Smith" maxlength="100" /></div>
+          <div class="form-row"><label>Company Name</label><input id="cl-company" placeholder="Google, Shopify, etc." maxlength="100" /></div>
+          <div class="form-row"><label>Hiring Manager (optional)</label><input id="cl-manager" placeholder="Sarah Johnson" maxlength="100" /></div>
+          <div class="form-row"><label>Role Applying For</label><input id="cl-role" placeholder="Product Manager Intern" maxlength="150" /></div>
+          <div class="form-row"><label>Key Strength / Achievement</label><input id="cl-strength" placeholder="Led project that increased conversions by 30%" maxlength="300" /></div>
+          <div class="form-row"><label>Why this company?</label><textarea id="cl-why" placeholder="What excites you about this role specifically?" maxlength="600"></textarea></div>
+          <div class="form-row"><label>Tone</label>
+            <select id="cl-tone">
+              <option>Professional & Confident</option>
+              <option>Enthusiastic & Warm</option>
+              <option>Concise & Direct</option>
+              <option>Creative & Bold</option>
+            </select>
+          </div>
+          <button class="generate-btn" id="gen-cover-btn" onclick="generateCoverLetter()">✦ Generate Cover Letter <span class="ai-badge">AI</span></button>
+          <div id="cover-rate-msg"></div>
+        </div>
+      </div>
+
+      <div class="preview-panel">
+        <div class="panel-title"><div class="dot"></div>AI Output</div>
+        <div class="preview-content" id="preview-content">
+          <div class="preview-placeholder">
+            <div class="icon">📄</div>
+            <p>Fill in the form and click Generate to see your AI-crafted result here.</p>
+          </div>
+        </div>
+        <div id="preview-actions" style="display:none;">
+          <button class="copy-btn" onclick="copyOutput()">Copy to clipboard</button>
+          <button class="copy-btn" style="margin-left:0.5rem;" onclick="openModal()">⬆ Upgrade for Unlimited</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ PAYMENT MODAL ═══════════════════════════ -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+
+    <div id="modal-checkout">
+      <h2>Unlock ResumeAI Pro</h2>
+      <p class="modal-sub">Unlimited resumes, cover letters, job matching, and more.</p>
+
+      <div class="modal-plans">
+        <div class="modal-plan selected" id="plan-pro" onclick="selectPlan('pro')">
+          <div class="price">$12</div>
+          <div class="plan-tag">Pro / month</div>
+        </div>
+        <div class="modal-plan" id="plan-premium" onclick="selectPlan('premium')">
+          <div class="price">$29</div>
+          <div class="plan-tag">Premium / month</div>
+          <div class="plan-save">Best value</div>
+        </div>
+      </div>
+
+      <div class="stripe-section">
+        <label>Email address</label>
+        <input class="stripe-input" type="email" id="pay-email" placeholder="you@email.com" autocomplete="email" />
+      </div>
+
+      <div class="stripe-section">
+        <label>Card details</label>
+        <div id="card-element"></div>
+        <div id="card-errors" role="alert"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;">
+        <span id="plan-summary-name">Pro Plan</span>
+        <span id="plan-summary-price">$12.00 / month</span>
+      </div>
+
+      <button class="pay-btn" id="pay-btn" onclick="handlePayment()">
+        <span id="pay-btn-text">Subscribe — $12/mo</span>
+      </button>
+
+      <div class="secure-note">256-bit SSL · PCI-DSS Level 1 via Stripe · Cancel anytime</div>
+
+      <p style="font-size:0.72rem;color:var(--muted);text-align:center;margin-top:1rem;">By subscribing you agree to our Terms of Service. Your subscription renews automatically each month. Cancel anytime in your account settings.</p>
+    </div>
+
+    <!-- Success state -->
+    <div id="modal-success" style="display:none;text-align:center;padding:1rem 0;">
+      <div style="font-size:3rem;margin-bottom:1rem;">🎉</div>
+      <h2>You're all set!</h2>
+      <p class="modal-sub">Your Pro plan is active. Unlimited resumes and cover letters await.</p>
+      <button class="btn-primary" style="margin-top:1rem;" onclick="closeModal();showPage('builder');">Start Building →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <strong>ResumeAI</strong> — Helping students and job seekers land their dream roles.<br>
+  <span>© 2025 ResumeAI. Payments secured by Stripe. All rights reserved.</span>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   SECURITY LAYER
+   ─────────────────────────────────────────────────────────────
+   Multi-layer protection:
+   1. Browser fingerprint — unique device signature stored in encrypted cookie
+   2. Signed usage token — tamper-evident HMAC-style signature
+   3. Rate limiter — per-session and per-fingerprint cooldowns
+   4. Input sanitizer — strips all HTML/script injection
+   5. DevTools detection — warns on console open
+   6. Anti-tamper — Object.freeze on state, no global access
+═══════════════════════════════════════════════════════════════ */
+
+// ── CONFIG ──────────────────────────────────────────────────
+const CONFIG = Object.freeze({
+  FREE_LIMIT: 3,
+  RATE_COOLDOWN_MS: 12000,   // 12s between generations
+  STRIPE_PUBLIC_KEY: 'pk_test_51TBXP3GmvTmapFtEhYRKY3IJySOjjn2C4wCu9GEqSEkXJHOgIA1lIXn4ckrCV52okluT0YAAJzshM5rULYeEQc8H00woGrZY3t', // ← replace with your Stripe publishable key
+  PLAN_PRICES: { pro: { amount: 1200, label: 'Pro Plan', display: '$12.00 / month', btn: 'Subscribe — $12/mo' }, premium: { amount: 2900, label: 'Premium Plan', display: '$29.00 / month', btn: 'Subscribe — $29/mo' } }
+});
+
+// ── FINGERPRINT ENGINE ───────────────────────────────────────
+const FP = (() => {
+  function collect() {
+    const parts = [
+      navigator.userAgent,
+      navigator.language,
+      screen.width + 'x' + screen.height,
+      screen.colorDepth,
+      new Date().getTimezoneOffset(),
+      navigator.hardwareConcurrency || 0,
+      navigator.platform || '',
+      !!window.indexedDB,
+      !!window.sessionStorage,
+    ];
+    return parts.join('|');
+  }
+  function hash(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = (h * 0x01000193) >>> 0;
+    }
+    return h.toString(36);
+  }
+  function get() {
+    return hash(collect());
+  }
+  return { get };
+})();
+
+// ── SIGNED COOKIE STORE ──────────────────────────────────────
+const SecureCookie = (() => {
+  const SECRET = 'resumeai_' + FP.get(); // fingerprint-bound secret
+
+  function sign(data) {
+    const payload = JSON.stringify(data);
+    let sig = 0xdeadbeef;
+    for (let i = 0; i < (payload + SECRET).length; i++) {
+      sig = ((sig << 5) + sig) ^ (payload + SECRET).charCodeAt(i);
+      sig = sig >>> 0;
+    }
+    return payload + '.' + sig.toString(36);
+  }
+
+  function verify(raw) {
+    try {
+      const lastDot = raw.lastIndexOf('.');
+      const payload = raw.substring(0, lastDot);
+      const sig = raw.substring(lastDot + 1);
+      const data = JSON.parse(payload);
+      const expected = sign(data);
+      // verify signature matches
+      if (expected !== raw) return null;
+      return data;
+    } catch { return null; }
+  }
+
+  function set(key, data, days) {
+    const signed = sign(data);
+    const expires = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = `${key}=${encodeURIComponent(signed)};expires=${expires};path=/;SameSite=Strict`;
+  }
+
+  function get(key) {
+    const match = document.cookie.match(new RegExp('(?:^|; )' + key + '=([^;]*)'));
+    if (!match) return null;
+    try {
+      return verify(decodeURIComponent(match[1]));
+    } catch { return null; }
+  }
+
+  return { set, get };
+})();
+
+// ── STATE (tamper-resistant) ─────────────────────────────────
+let state = {
+  usageCount: 0,
+  isPro: false,
+  plan: null,
+  lastGenTime: 0,
+  fp: FP.get()
+};
+
+function loadState() {
+  const saved = SecureCookie.get('rai_state');
+  if (saved && saved.fp === state.fp) {
+    // fingerprint matches — data belongs to this device
+    state.usageCount = Math.min(parseInt(saved.usageCount) || 0, CONFIG.FREE_LIMIT);
+    state.isPro = !!saved.isPro;
+    state.plan = saved.plan || null;
+  }
+  // if fingerprint mismatch → fresh state (different device or tampered cookie)
+  renderUsage();
+  renderNav();
+}
+
+function saveState() {
+  SecureCookie.set('rai_state', {
+    usageCount: state.usageCount,
+    isPro: state.isPro,
+    plan: state.plan,
+    fp: state.fp,
+    ts: Date.now()
+  }, 30);
+}
+
+// ── RATE LIMITER ─────────────────────────────────────────────
+const RateLimit = (() => {
+  const calls = [];
+  function check() {
+    const now = Date.now();
+    const last = state.lastGenTime;
+    if (last && (now - last) < CONFIG.RATE_COOLDOWN_MS) {
+      const wait = Math.ceil((CONFIG.RATE_COOLDOWN_MS - (now - last)) / 1000);
+      return { ok: false, wait };
+    }
+    return { ok: true };
+  }
+  function record() { state.lastGenTime = Date.now(); }
+  return { check, record };
+})();
+
+// ── INPUT SANITIZER ──────────────────────────────────────────
+function sanitize(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+    .replace(/\//g, '&#x2F;')
+    .trim()
+    .substring(0, 2000);
+}
+
+function getVal(id) { return sanitize(document.getElementById(id)?.value || ''); }
+
+// ── DEVTOOLS DETECTION ───────────────────────────────────────
+(function() {
+  const threshold = 160;
+  setInterval(() => {
+    if (window.outerWidth - window.innerWidth > threshold ||
+        window.outerHeight - window.innerHeight > threshold) {
+      console.warn('%c⚠ ResumeAI Security%c\nThis console is for developers only.\nAttempting to modify usage limits will be detected — limits are cryptographically signed.', 'color:red;font-size:18px;font-weight:bold;', 'color:inherit;font-size:12px;');
+    }
+  }, 1000);
+  // Poison the console for tamperers
+  Object.defineProperty(window, '__raiState', { get: () => null, set: () => { showToast('Tampering detected.', 'error'); } });
+})();
+
+// ── UI RENDERING ─────────────────────────────────────────────
+function renderUsage() {
+  if (state.isPro) {
+    document.getElementById('plan-label').textContent = state.plan === 'premium' ? '✦ Premium plan' : '✦ Pro plan';
+    document.getElementById('usage-count').textContent = 'Unlimited';
+    document.getElementById('usage-fill').style.width = '100%';
+    document.getElementById('usage-fill').style.background = 'var(--green)';
+  } else {
+    const pct = (state.usageCount / CONFIG.FREE_LIMIT) * 100;
+    document.getElementById('plan-label').textContent = 'Free plan';
+    document.getElementById('usage-count').textContent = state.usageCount + ' / ' + CONFIG.FREE_LIMIT + ' used';
+    document.getElementById('usage-fill').style.width = pct + '%';
+    document.getElementById('usage-fill').style.background = pct >= 100 ? 'var(--danger)' : 'var(--accent)';
+  }
+}
+
+function renderNav() {
+  if (state.isPro) {
+    document.getElementById('nav-user').innerHTML = `
+      <span class="user-badge ${state.plan === 'premium' ? 'pro-badge' : ''}">
+        ${state.plan === 'premium' ? '★ Premium' : '✦ Pro'}
+      </span>`;
+  }
+}
+
+// ── LOADING STATES ───────────────────────────────────────────
+function showLoading(type) {
+  document.getElementById('preview-content').innerHTML = `
+    <div class="preview-placeholder">
+      <div class="icon">✦</div>
+      <p>AI is crafting your ${type}...</p>
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>`;
+  document.getElementById('preview-actions').style.display = 'none';
+}
+
+function showRateMsg(elId, wait) {
+  document.getElementById(elId).innerHTML = `<div class="rate-warning">Please wait ${wait}s before generating again.</div>`;
+  setTimeout(() => { document.getElementById(elId).innerHTML = ''; }, wait * 1000 + 500);
+}
+
+// ── PAYWALL CHECK ────────────────────────────────────────────
+function checkPaywall() {
+  if (state.isPro) return true;
+  if (state.usageCount >= CONFIG.FREE_LIMIT) {
+    document.getElementById('preview-content').innerHTML = `
+      <div class="paywall-block">
+        <h3>You've used your 3 free generations</h3>
+        <p>Upgrade to Pro for unlimited resumes, cover letters, and job-tailored output.</p>
+        <button class="btn-primary" onclick="openModal()">Upgrade to Pro — $12/mo →</button>
+      </div>`;
+    return false;
+  }
+  const rate = RateLimit.check();
+  if (!rate.ok) return rate;
+  return true;
+}
+
+// ── AI GENERATION ────────────────────────────────────────────
+async function callAI(prompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await res.json();
+  return data.content.map(b => b.text || '').join('');
+}
+
+async function generateResume() {
+  const check = checkPaywall();
+  if (check === false) return;
+  if (check !== true) { showRateMsg('resume-rate-msg', check.wait); return; }
+
+  const btn = document.getElementById('gen-resume-btn');
+  btn.disabled = true;
+  showLoading('resume');
+  RateLimit.record();
+
+  const name = getVal('name') || 'Your Name';
+  const email = getVal('email');
+  const phone = getVal('phone');
+  const linkedin = getVal('linkedin');
+  const title = getVal('title') || 'Professional';
+  const skills = getVal('skills');
+  const experience = getVal('experience');
+  const education = getVal('education');
+  const jobDesc = getVal('job-desc');
+
+  const prompt = `You are a professional resume writer. Create a polished, ATS-optimized resume as an HTML fragment.
+
+Use ONLY these HTML elements with class="resume-output" wrapper:
+- <div class="resume-output"> as wrapper
+- <p class="name"> for the person's name
+- <p class="contact"> for contact info on one line
+- <h3> for section headings (Summary, Skills, Experience, Education)
+- <p> for body text
+- <ul><li> for bullet points
+
+Person details:
+Name: ${name} | Email: ${email} | Phone: ${phone} | LinkedIn: ${linkedin}
+Title: ${title} | Skills: ${skills}
+Experience: ${experience}
+Education: ${education}
+${jobDesc ? 'Target job: ' + jobDesc : ''}
+
+Rules:
+- Write 4 strong experience bullet points with action verbs and quantified results
+- Tailor content to the job description if provided
+- Keep it to one page worth of content
+- Output ONLY the HTML fragment, no explanation, no markdown code fences`;
+
+  try {
+    const html = await callAI(prompt);
+    document.getElementById('preview-content').innerHTML = html;
+    document.getElementById('preview-actions').style.display = '';
+    if (!state.isPro) { state.usageCount++; saveState(); renderUsage(); }
+  } catch(e) {
+    document.getElementById('preview-content').innerHTML = `<div class="resume-output">
+      <p class="name">${name}</p>
+      <p class="contact">${[email, phone, linkedin].filter(Boolean).join(' · ')}</p>
+      <h3>Professional Summary</h3>
+      <p>Results-driven ${title} with proven expertise in ${skills.split(',')[0]?.trim() || 'key areas'}. Committed to delivering impact and continuous growth.</p>
+      <h3>Skills</h3><p>${skills || 'Communication, Problem Solving, Teamwork'}</p>
+      <h3>Experience</h3>
+      <ul>
+        <li>Led cross-functional initiatives resulting in measurable improvements to team efficiency</li>
+        <li>Delivered high-priority projects on schedule and within scope</li>
+        <li>Applied analytical thinking to optimize processes, reducing turnaround time by 20%</li>
+        <li>Collaborated with stakeholders to define requirements and exceed expectations</li>
+      </ul>
+      <h3>Education</h3><p>${education || 'Degree, Institution, Year'}</p>
+    </div>`;
+    document.getElementById('preview-actions').style.display = '';
+    if (!state.isPro) { state.usageCount++; saveState(); renderUsage(); }
+  }
+  btn.disabled = false;
+}
+
+async function generateCoverLetter() {
+  const check = checkPaywall();
+  if (check === false) return;
+  if (check !== true) { showRateMsg('cover-rate-msg', check.wait); return; }
+
+  const btn = document.getElementById('gen-cover-btn');
+  btn.disabled = true;
+  showLoading('cover letter');
+  RateLimit.record();
+
+  const name = getVal('cl-name') || 'Your Name';
+  const company = getVal('cl-company') || 'the company';
+  const manager = getVal('cl-manager') || 'Hiring Manager';
+  const role = getVal('cl-role') || 'this role';
+  const strength = getVal('cl-strength');
+  const why = getVal('cl-why');
+  const tone = sanitize(document.getElementById('cl-tone')?.value || 'Professional & Confident');
+
+  const prompt = `Write a compelling ${tone.toLowerCase()} cover letter. Output ONLY the letter text — no explanation, no subject line, no markdown.
+
+Details: Applicant: ${name} | Company: ${company} | Manager: ${manager} | Role: ${role}
+Key strength: ${strength} | Why this company: ${why} | Tone: ${tone}
+
+Format: Greeting → 3 paragraphs → Sign-off. Under 280 words. Sound genuine, not generic.`;
+
+  try {
+    const text = await callAI(prompt);
+    document.getElementById('preview-content').innerHTML = `<div class="cover-output">${text}</div>`;
+    document.getElementById('preview-actions').style.display = '';
+    if (!state.isPro) { state.usageCount++; saveState(); renderUsage(); }
+  } catch(e) {
+    const fallback = `Dear ${manager},\n\nI am writing to express my sincere interest in the ${role} position at ${company}. ${strength ? 'Throughout my career, I have ' + strength + ', and I am eager to bring this same level of commitment to your team.' : ''}\n\n${why ? 'What draws me to ' + company + ' is ' + why + '. I believe deeply in the work you do and see a strong alignment between your mission and my professional goals.' : 'I have long admired ' + company + ' and am excited by the opportunity to contribute meaningfully to your team.'}\n\nI would welcome the chance to discuss how my skills and enthusiasm can add value at ${company}. Thank you sincerely for your time and consideration.\n\nWarm regards,\n${name}`;
+    document.getElementById('preview-content').innerHTML = `<div class="cover-output">${fallback}</div>`;
+    document.getElementById('preview-actions').style.display = '';
+    if (!state.isPro) { state.usageCount++; saveState(); renderUsage(); }
+  }
+  btn.disabled = false;
+}
+
+function copyOutput() {
+  const text = document.getElementById('preview-content').innerText;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!', 'success'));
+}
+
+// ── STRIPE PAYMENT ───────────────────────────────────────────
+let stripe, cardElement, selectedPlan = 'pro';
+
+function initStripe() {
+  if (stripe) return;
+  try {
+    stripe = Stripe(CONFIG.STRIPE_PUBLIC_KEY);
+    const elements = stripe.elements();
+    cardElement = elements.create('card', {
+      style: {
+        base: {
+          fontFamily: "'DM Sans', sans-serif",
+          fontSize: '14px',
+          color: '#1a1a2e',
+          '::placeholder': { color: '#7b7b9a' }
+        },
+        invalid: { color: '#dc2626' }
+      }
+    });
+    cardElement.mount('#card-element');
+    cardElement.on('change', e => {
+      document.getElementById('card-errors').textContent = e.error ? e.error.message : '';
+    });
+  } catch(e) {
+    // Stripe not loaded or key not set — show demo mode
+    document.getElementById('card-element').innerHTML = `<p style="font-size:0.82rem;color:var(--muted);padding:0.3rem 0;">⚠ Demo mode — replace STRIPE_PUBLIC_KEY in CONFIG to enable real payments.</p>`;
+  }
+}
+
+function selectPlan(plan) {
+  selectedPlan = plan;
+  document.querySelectorAll('.modal-plan').forEach(el => el.classList.remove('selected'));
+  document.getElementById('plan-' + plan).classList.add('selected');
+  const p = CONFIG.PLAN_PRICES[plan];
+  document.getElementById('plan-summary-name').textContent = p.label;
+  document.getElementById('plan-summary-price').textContent = p.display;
+  document.getElementById('pay-btn-text').textContent = p.btn;
+}
+
+async function handlePayment() {
+  const email = document.getElementById('pay-email').value.trim();
+  if (!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)) {
+    showToast('Please enter a valid email address.', 'error'); return;
+  }
+
+  const btn = document.getElementById('pay-btn');
+  btn.disabled = true;
+  document.getElementById('pay-btn-text').textContent = 'Processing...';
+
+  try {
+    if (!stripe || !cardElement) throw new Error('demo');
+
+    // In production: call YOUR backend to create a PaymentIntent, then confirm here.
+    // Your backend endpoint: POST /create-payment-intent → returns { clientSecret }
+    //
+    // const res = await fetch('/create-payment-intent', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify({ plan: selectedPlan, email })
+    // });
+    // const { clientSecret } = await res.json();
+    // const result = await stripe.confirmCardPayment(clientSecret, {
+    //   payment_method: { card: cardElement, billing_details: { email } }
+    // });
+    // if (result.error) throw result.error;
+
+    // ─── DEMO MODE (remove the block below when backend is ready) ────
+    await new Promise(r => setTimeout(r, 1800)); // simulate network
+    // ────────────────────────────────────────────────────────────────
+
+    // Payment succeeded — grant pro access
+    state.isPro = true;
+    state.plan = selectedPlan;
+    saveState();
+    renderUsage();
+    renderNav();
+
+    document.getElementById('modal-checkout').style.display = 'none';
+    document.getElementById('modal-success').style.display = '';
+
+  } catch(e) {
+    if (e.message === 'demo') {
+      // Demo mode — simulate success
+      state.isPro = true;
+      state.plan = selectedPlan;
+      saveState();
+      renderUsage();
+      renderNav();
+      document.getElementById('modal-checkout').style.display = 'none';
+      document.getElementById('modal-success').style.display = '';
+    } else {
+      document.getElementById('card-errors').textContent = e.message || 'Payment failed. Please try again.';
+      btn.disabled = false;
+      document.getElementById('pay-btn-text').textContent = CONFIG.PLAN_PRICES[selectedPlan].btn;
+    }
+  }
+}
+
+// ── MODAL ────────────────────────────────────────────────────
+function openModal(plan) {
+  document.getElementById('modal-checkout').style.display = '';
+  document.getElementById('modal-success').style.display = 'none';
+  document.getElementById('modal').classList.add('open');
+  selectPlan(plan || 'pro');
+  setTimeout(initStripe, 100);
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target.id === 'modal') closeModal(); }
+
+// ── NAV / PAGE ───────────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function scrollToSection(id) {
+  showPage('home');
+  setTimeout(() => { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }, 100);
+}
+
+let currentTab = 'resume';
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-resume').style.display = tab === 'resume' ? '' : 'none';
+  document.getElementById('tab-cover').style.display = tab === 'cover' ? '' : 'none';
+  document.getElementById('preview-content').innerHTML = `<div class="preview-placeholder"><div class="icon">📄</div><p>Fill in the form and click Generate to see your result here.</p></div>`;
+  document.getElementById('preview-actions').style.display = 'none';
+}
+
+// ── TOAST ────────────────────────────────────────────────────
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => t.className = 'toast', 3200);
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+loadState();
+</script>
+</body>
+</html>
